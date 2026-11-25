@@ -1,28 +1,9 @@
 /* Shared styles for the academic homepage and project pages. */
 :root {
-  --bg: #fff;
-  --surface: #f3f5f8;
-  --ink: #18202b;
-  --muted: #5b6676;
-  --rule: #dfe3ea;
-  --accent: #1d4f91;
-  --accent-soft: #e6eef9;
   --display: "Libre Caslon Display", "Iowan Old Style", Georgia, serif;
   --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --col: 56rem;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #11151b;
-    --surface: #1a2029;
-    --ink: #e6eaf0;
-    --muted: #a5b0bf;
-    --rule: #2a313c;
-    --accent: #8db4ec;
-    --accent-soft: #1d2a3d;
-    color-scheme: dark;
-  }
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 7rem; }

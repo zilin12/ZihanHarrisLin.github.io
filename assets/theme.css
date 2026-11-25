@@ -1,0 +1,64 @@
+/* Shared palettes for the homepage and project pages. */
+:root {
+  /* Light: white with baby blue and royal blue */
+  --bg: #ffffff;
+  --surface: #eef5fd;
+  --ink: #0f1d3a;
+  --muted: #4b5b78;
+  --rule: #d5e4f5;
+  --accent: #2148c0;          /* royal blue */
+  --accent-soft: #dcebfb;     /* baby blue */
+  --glow: rgba(137, 196, 244, .35);
+  --particle: 33, 72, 192;    /* RGB channels read by site.js */
+  --particle-alt: 137, 196, 244;
+  color-scheme: light;
+}
+/* Dark: Purdue black and gold */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c0c0c; --surface: #18160f; --ink: #f2eee3; --muted: #b3ab96;
+    --rule: #2e2a1f; --accent: #cfb991; --accent-soft: #2a2416;
+    --glow: rgba(218, 170, 0, .16); --particle: 207, 185, 145; --particle-alt: 218, 170, 0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c0c0c; --surface: #18160f; --ink: #f2eee3; --muted: #b3ab96;
+  --rule: #2e2a1f; --accent: #cfb991; --accent-soft: #2a2416;
+  --glow: rgba(218, 170, 0, .16); --particle: 207, 185, 145; --particle-alt: 218, 170, 0;
+  color-scheme: dark;
+}
+
+
+/* Interactive background */
+#bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+main, footer { position: relative; z-index: 1; }
+
+/* Theme toggle */
+.nav-right { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+.theme-toggle {
+  position: relative; width: 3.25rem; height: 1.75rem; flex: none;
+  border: 1px solid var(--rule); border-radius: 999px; padding: 0; cursor: pointer;
+  background: var(--surface); color: var(--muted);
+  align-items: center; justify-content: space-between;
+  padding-inline: .4rem; transition: background-color .25s, border-color .25s;
+}
+.theme-toggle:not([hidden]) { display: inline-flex; }
+.theme-toggle:hover { border-color: var(--accent); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.theme-toggle svg { width: .85rem; height: .85rem; fill: currentColor; position: relative; z-index: 1; }
+.theme-toggle .knob {
+  position: absolute; top: 2px; left: 2px; width: calc(1.75rem - 6px); height: calc(1.75rem - 6px);
+  border-radius: 50%; background: var(--accent); transition: transform .25s ease;
+}
+:root[data-theme="dark"] .theme-toggle .knob { transform: translateX(1.5rem); }
+@media (prefers-reduced-motion: reduce) { .theme-toggle .knob { transition: none; } }
+
+@media (max-width: 640px) {
+  .nav-right { gap: .9rem; }
+  .topbar .wrap {
+    position: relative;
+    padding-right: calc(max(20px, env(safe-area-inset-right, 0px)) + 3.75rem);
+  }
+  .theme-toggle { position: absolute; top: .75rem; right: max(16px, env(safe-area-inset-right, 0px)); }
+}

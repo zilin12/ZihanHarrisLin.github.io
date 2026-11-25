@@ -2,13 +2,14 @@
 
 Academic portfolio for Zihan Harris Lin, an undergraduate robotics researcher at Purdue University interested in robot learning and autonomous systems.
 
-The current checkout uses plain HTML and CSS, with no build step or Quarto source files. It retains the original academic template's reading layout, typography, and automatic light/dark appearance.
+The site uses plain HTML, CSS, and JavaScript with no build step. Its academic layout, light and dark themes, and interactive background are adapted from [Guanlin Derek Huang's website](https://github.com/GuanlinDerekHuang/GuanlinDerekHuang.github.io).
 
 ## Edit content
 
 - `index.html`: biography, research themes, project summaries, experience, education, skills, publications, and CV availability.
 - `projects/`: six dedicated project and investigation pages. Keep project summaries and status labels consistent with the homepage.
-- `assets/styles.css`: shared responsive styles.
+- `assets/site.css` and `assets/styles.css`: homepage and project-page layouts, respectively.
+- `assets/theme.css` and `assets/site.js`: shared palettes, theme controls, and background animation. The site's theme follows the system setting until the visitor chooses a theme. The background respects reduced-motion preferences.
 
 Use confirmed information only. The two hardware/perception projects have descriptive status labels because completion dates were not supplied. Memory-augmented RL and bimanual manipulation are ongoing; domain randomization and efficient perception are exploratory. Do not turn research goals into reported results.
 
