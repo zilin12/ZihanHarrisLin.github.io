@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="assets/theme.css">
 <script src="assets/particle-effects.js" defer></script>
 <script src="assets/site.js" defer></script>
+<script src="assets/video-carousel.js" defer></script>
 <script>
   /* Set the theme before first paint: saved choice, else the system setting. */
   (function () {
@@ -199,34 +200,40 @@
   <section id="personal">
     <h2>Personal</h2>
     <p class="personal-intro">A few moments from life outside the lab.</p>
+    <section class="personal-soccer" id="soccer" aria-labelledby="soccer-heading" data-video-carousel>
+      <div class="soccer-header">
+        <h3 id="soccer-heading">My best soccer moments</h3>
+        <div class="video-carousel-controls" role="group" aria-label="Soccer video navigation" hidden>
+          <button type="button" data-previous-video aria-label="Previous soccer video" aria-controls="soccer-videos">←</button>
+          <span data-video-position aria-live="polite"></span>
+          <button type="button" data-next-video aria-label="Next soccer video" aria-controls="soccer-videos">→</button>
+        </div>
+      </div>
+      <div class="video-carousel-track" id="soccer-videos" role="group" aria-label="Soccer videos">
+        <figure class="personal-card video-carousel-slide">
+          <div class="video-carousel-player">
+            <template data-youtube-embed>
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/RDvomuRwbI4"
+                title="Soccer video by Zihan Lin"
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="encrypted-media; picture-in-picture; fullscreen"
+                allowfullscreen></iframe>
+            </template>
+          </div>
+          <figcaption><a href="https://youtu.be/RDvomuRwbI4">Watch on YouTube</a></figcaption>
+        </figure>
+      </div>
+    </section>
     <div class="personal-gallery">
-      <figure class="personal-card">
-        <template data-youtube-embed>
-          <iframe
-            src="https://www.youtube-nocookie.com/embed/RDvomuRwbI4"
-            title="Personal video by Zihan Lin"
-            loading="lazy"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allow="encrypted-media; picture-in-picture; fullscreen"
-            allowfullscreen></iframe>
-        </template>
-        <figcaption><a href="https://youtu.be/RDvomuRwbI4">Watch on YouTube</a></figcaption>
-      </figure>
+      <!-- Add other personal photos and video clips here. -->
     </div>
-    <p class="personal-empty">Photos and videos coming soon.</p>
   </section>
 </main>
 
 <footer>
   <div class="wrap">© 2026 Guanlin (Derek) Huang · Last updated November 2026</div>
 </footer>
-<script>
-  // YouTube requires a web referrer. File previews keep the direct video link.
-  if ((location.protocol === "https:" || location.protocol === "http:") && window.origin !== "null") {
-    document.querySelectorAll("template[data-youtube-embed]").forEach(function (embed) {
-      embed.replaceWith(embed.content);
-    });
-  }
-</script>
 </body>
 </html>

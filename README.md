@@ -45,6 +45,10 @@ Put photos and video clips in `assets/personal/`. In the Personal section of `in
 
 Give each video caption its own ID. For clips with speech, add a caption track using a WebVTT file.
 
+### Soccer videos
+
+To add a clip, copy a `video-carousel-slide` figure inside `soccer-videos` in `index.html`. Update the YouTube video ID in both URLs, and give the iframe a title and the caption a short description. The carousel controls appear automatically once it contains two or more clips.
+
 ## Local preview
 
 From the repository directory, run:
