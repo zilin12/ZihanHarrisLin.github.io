@@ -24,6 +24,27 @@ Once verified materials are available:
 - Add project media, repository links, and measured results to their relevant pages.
 - Add publication entries only after verifying their bibliographic details and status. The supplied measurement manuscript is described on its project page without claiming publication.
 
+## Personal gallery
+
+Put photos and video clips in `assets/personal/`. In the Personal section of `index.html`, add one figure inside `personal-gallery` for each item. Replace the example filenames, alt text, and captions with your own.
+
+```html
+<figure class="personal-card">
+  <img src="assets/personal/my-photo.jpg" alt="Describe what is visible in the photo" loading="lazy" decoding="async">
+  <figcaption>A short caption for the photo.</figcaption>
+</figure>
+
+<figure class="personal-card">
+  <video controls playsinline preload="metadata" aria-labelledby="personal-clip-caption">
+    <source src="assets/personal/my-clip.mp4" type="video/mp4">
+    <a href="assets/personal/my-clip.mp4">Open the video</a>
+  </video>
+  <figcaption id="personal-clip-caption">A short caption for the video.</figcaption>
+</figure>
+```
+
+Give each video caption its own ID. For clips with speech, add a caption track using a WebVTT file.
+
 ## Local preview
 
 From the repository directory, run:
@@ -32,7 +53,7 @@ From the repository directory, run:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8000`. No dependencies or build command are required.
+Open `http://127.0.0.1:8000/#personal` to test the YouTube player. Opening `index.html` directly from disk shows the YouTube link because the player requires a web referrer. No dependencies or build command are required.
 
 ## Hosting
 

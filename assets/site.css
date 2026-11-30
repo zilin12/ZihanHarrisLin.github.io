@@ -138,3 +138,46 @@ footer { border-top: 1px solid var(--rule); padding-block: 1.5rem 2.5rem; color:
   .facts { grid-template-columns: 1fr; gap: 0; }
   .facts dd { margin-bottom: .6rem; }
 }
+
+/* Personal gallery */
+.personal-intro { margin: 0 0 1rem; color: var(--muted); }
+.personal-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.personal-gallery:has(.personal-card) + .personal-empty { display: none; }
+.personal-empty {
+  margin: 0;
+  padding: .85rem 1rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.personal-card {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--bg);
+}
+.personal-card :is(img, video, iframe) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: var(--surface);
+}
+.personal-card iframe {
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  border: 0;
+}
+.personal-card figcaption {
+  padding: .6rem .8rem;
+  color: var(--muted);
+  font-size: .9rem;
+}

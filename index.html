@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/theme.css">
+<script src="assets/particle-effects.js" defer></script>
 <script src="assets/site.js" defer></script>
 <script>
   /* Set the theme before first paint: saved choice, else the system setting. */
@@ -36,6 +37,7 @@
           <li><a href="#projects">Projects</a></li>
           <li><a href="#leadership">Leadership</a></li>
           <li><a href="#education">Education</a></li>
+          <li><a href="#personal">Personal</a></li>
         </ul>
       </nav>
       <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
@@ -194,10 +196,37 @@
       <dt>Languages</dt><dd>English and Mandarin (bilingual); Hebrew and Japanese (intermediate)</dd>
     </dl>
   </section>
+  <section id="personal">
+    <h2>Personal</h2>
+    <p class="personal-intro">A few moments from life outside the lab.</p>
+    <div class="personal-gallery">
+      <figure class="personal-card">
+        <template data-youtube-embed>
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/RDvomuRwbI4"
+            title="Personal video by Zihan Lin"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="encrypted-media; picture-in-picture; fullscreen"
+            allowfullscreen></iframe>
+        </template>
+        <figcaption><a href="https://youtu.be/RDvomuRwbI4">Watch on YouTube</a></figcaption>
+      </figure>
+    </div>
+    <p class="personal-empty">Photos and videos coming soon.</p>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">© 2026 Guanlin (Derek) Huang · Last updated November 2026</div>
 </footer>
+<script>
+  // YouTube requires a web referrer. File previews keep the direct video link.
+  if ((location.protocol === "https:" || location.protocol === "http:") && window.origin !== "null") {
+    document.querySelectorAll("template[data-youtube-embed]").forEach(function (embed) {
+      embed.replaceWith(embed.content);
+    });
+  }
+</script>
 </body>
 </html>

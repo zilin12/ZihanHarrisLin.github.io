@@ -43,6 +43,13 @@
   // Parallax: the whole field drifts gently opposite to the cursor.
   var par = { x: 0, y: 0, tx: 0, ty: 0 };
   var LINK = 140, REACH = 180;
+  var preview = new URLSearchParams(window.location.search).get("particles");
+  var effect;
+  if (preview === "lidar") effect = makeLidar();
+  if (preview === "flow") effect = makeFlow();
+  if (!effect && preview && typeof createPortfolioParticleEffect === "function") {
+    effect = createPortfolioParticleEffect(preview, ctx, mouse);
+  }
 
   function readColors() {
     var cs = getComputedStyle(root);
@@ -56,11 +63,15 @@
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    var target = Math.round(Math.min(110, Math.max(35, (W * H) / 14000)));
-    while (nodes.length < target) nodes.push(makeNode());
-    nodes.length = target;
-    LINK = W < 640 ? 105 : 140;
-    if (motion.matches) draw();
+    if (effect) {
+      effect.resize(W, H);
+    } else {
+      var target = Math.round(Math.min(110, Math.max(35, (W * H) / 14000)));
+      while (nodes.length < target) nodes.push(makeNode());
+      nodes.length = target;
+      LINK = W < 640 ? 105 : 140;
+    }
+    if (frame === null) draw(0);
   }
 
   function makeNode() {
@@ -99,9 +110,7 @@
     }
   }
 
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-
+  function drawNetwork() {
     if (mouse.active) {
       var g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 260);
       g.addColorStop(0, glow);
@@ -144,11 +153,161 @@
     }
   }
 
-  var frame = null;
+  // A rotating sensor sweep reveals fixed returns. Pressing sends a short range pulse.
+  function makeLidar() {
+    var tau = 2 * Math.PI;
+    var angle = -2.25;
+    var sensor = { x: 0, y: 0, radius: 0 };
+    var returns = [];
+    var pulse;
 
-  function animate() {
-    step();
-    draw();
+    function resize() {
+      sensor = { x: W * 0.84, y: H * 0.67, radius: Math.min(W * 0.7, H * 0.58, 480) };
+      var count = W < 640 ? 74 : 136;
+      returns = Array.from({ length: count }, function (_, i) {
+        return {
+          bearing: (i * 2.39996) % tau,
+          distance: sensor.radius * (0.12 + 0.88 * Math.sqrt((i + 1) / count)),
+          size: i % 7 === 0 ? 2.4 : 1.25
+        };
+      });
+      pulse = null;
+    }
+
+    function draw(seconds) {
+      angle = (angle + seconds * 0.56 + tau) % tau;
+      ctx.lineWidth = 1;
+      for (var range = 1; range <= 4; range++) {
+        ctx.strokeStyle = rgba(colA, range % 2 ? 0.10 : 0.16);
+        ctx.beginPath();
+        ctx.arc(sensor.x, sensor.y, sensor.radius * range / 4, 0, tau);
+        ctx.stroke();
+      }
+
+      // Narrow sectors fade behind the beam to suggest persistence on a sensor display.
+      for (var slice = 0; slice < 12; slice++) {
+        var edge = angle - slice * 0.055;
+        ctx.fillStyle = rgba(colA, 0.11 * (1 - slice / 12));
+        ctx.beginPath();
+        ctx.moveTo(sensor.x, sensor.y);
+        ctx.arc(sensor.x, sensor.y, sensor.radius, edge - 0.056, edge);
+        ctx.closePath();
+        ctx.fill();
+      }
+      dot(sensor.x, sensor.y, 3, rgba(colA, 0.48));
+
+      returns.forEach(function (hit) {
+        var x = sensor.x + Math.cos(hit.bearing) * hit.distance;
+        var y = sensor.y + Math.sin(hit.bearing) * hit.distance;
+        var age = (angle - hit.bearing + tau) % tau;
+        var scan = Math.max(0, 1 - age / 1.35);
+        var near = mouse.active ? Math.max(0, 1 - Math.hypot(mouse.tx - x, mouse.ty - y) / 128) : 0;
+        dot(x, y, hit.size, rgba(scan > 0.15 ? colA : colB, 0.19 + 0.48 * Math.max(scan, near)));
+      });
+
+      if (pulse) {
+        pulse.age += seconds;
+        if (pulse.age >= 1 || motion.matches) {
+          pulse = null;
+          return;
+        }
+        ctx.strokeStyle = rgba(colA, 0.4 * (1 - pulse.age));
+        ctx.beginPath();
+        ctx.arc(pulse.x, pulse.y, 5 + 175 * pulse.age, 0, tau);
+        ctx.stroke();
+      }
+    }
+
+    return {
+      resize: resize,
+      draw: draw,
+      press: function (event) { pulse = { x: event.clientX, y: event.clientY, age: 0 }; }
+    };
+  }
+
+  // Short particle trails follow a continuous vector field and curve around the pointer.
+  function makeFlow() {
+    var tracers = [];
+    var time = 0;
+    var margin = 68;
+
+    function resize() {
+      var count = Math.round(Math.min(110, Math.max(38, W * H / 11500)));
+      tracers = Array.from({ length: count }, function (_, i) {
+        return {
+          x: ((i * 0.618034) % 1) * W,
+          y: ((i * 0.754878) % 1) * H,
+          speed: 20 + 5 * (i % 7),
+          accent: i % 5 === 0
+        };
+      });
+    }
+
+    function direction(x, y) {
+      var wave = -0.28 + 0.55 * Math.sin(y / 106 + time * 0.20) + 0.36 * Math.sin(x / 165 - time * 0.17);
+      if (mouse.active) {
+        var dx = x - mouse.tx, dy = y - mouse.ty;
+        var influence = Math.max(0, 1 - Math.hypot(dx, dy) / 154) * 1.2;
+        wave += influence * Math.sin(Math.atan2(dy, dx) + Math.PI / 2 - wave);
+      }
+      return wave;
+    }
+
+    function draw(seconds) {
+      time += seconds;
+      tracers.forEach(function (tracer) {
+        var heading = direction(tracer.x, tracer.y);
+        tracer.x += Math.cos(heading) * tracer.speed * seconds;
+        tracer.y += Math.sin(heading) * tracer.speed * seconds;
+        if (tracer.x > W + margin) tracer.x = -margin;
+        if (tracer.y > H + margin) tracer.y = -margin;
+        if (tracer.y < -margin) tracer.y = H + margin;
+
+        var x = tracer.x, y = tracer.y;
+        var rgb = tracer.accent ? colB : colA;
+        for (var segment = 0; segment < 6; segment++) {
+          heading = direction(x, y);
+          var nextX = x - Math.cos(heading) * 7;
+          var nextY = y - Math.sin(heading) * 7;
+          ctx.lineWidth = tracer.accent ? 1.65 : 1;
+          ctx.strokeStyle = rgba(rgb, (tracer.accent ? 0.39 : 0.26) * (1 - segment / 6));
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(nextX, nextY);
+          ctx.stroke();
+          x = nextX;
+          y = nextY;
+        }
+        dot(tracer.x, tracer.y, tracer.accent ? 1.9 : 1.3, rgba(rgb, 0.57));
+      });
+    }
+
+    return { resize: resize, draw: draw };
+  }
+
+  function rgba(rgb, opacity) { return "rgba(" + rgb + "," + opacity + ")"; }
+
+  function dot(x, y, radius, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  function draw(seconds) {
+    ctx.clearRect(0, 0, W, H);
+    if (effect) effect.draw(seconds, colA, colB);
+    else drawNetwork();
+  }
+
+  var frame = null;
+  var lastTime = null;
+
+  function animate(timestamp) {
+    var seconds = lastTime === null ? 0 : Math.min((timestamp - lastTime) / 1000, 0.05);
+    lastTime = timestamp;
+    if (!effect) step();
+    draw(seconds);
     frame = requestAnimationFrame(animate);
   }
 
@@ -156,8 +315,9 @@
     if (document.hidden || motion.matches) {
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
+      lastTime = null;
       mouse.active = false;
-      draw();
+      draw(0);
     } else if (frame === null) {
       frame = requestAnimationFrame(animate);
     }
@@ -165,6 +325,7 @@
 
   function point(event) {
     if (motion.matches) return;
+    if (effect && effect.move) effect.move(event, mouse.active);
     mouse.tx = event.clientX;
     mouse.ty = event.clientY;
     if (!mouse.active) {
@@ -183,7 +344,10 @@
   }
 
   window.addEventListener("pointermove", point, { passive: true });
-  window.addEventListener("pointerdown", point, { passive: true });
+  window.addEventListener("pointerdown", function (event) {
+    point(event);
+    if (effect && effect.press && !motion.matches) effect.press(event);
+  }, { passive: true });
   document.addEventListener("pointerleave", clearPointer);
   window.addEventListener("blur", clearPointer);
   window.addEventListener("resize", resize);
@@ -191,7 +355,7 @@
   motion.addEventListener("change", updateAnimation);
   root.addEventListener("themechange", function () {
     readColors();
-    if (motion.matches) draw();
+    if (frame === null) draw(0);
   });
 
   readColors();
