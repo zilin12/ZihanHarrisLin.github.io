@@ -24,6 +24,18 @@ Once verified materials are available:
 - Add project media, repository links, and measured results to their relevant pages.
 - Add publication entries only after verifying their bibliographic details and status. The supplied measurement manuscript is described on its project page without claiming publication.
 
+## Project and leadership media
+
+Each homepage project has a `media-slot` element, and the two BoilerBots leadership roles share one logo. Put media files in `assets/` and use one of these inside a slot. Replace the example filenames and descriptions with your own.
+
+```html
+<img src="assets/project-photo.jpg" alt="Describe what is visible in the photo" loading="lazy" decoding="async">
+
+<video src="assets/project-demo.mp4" aria-label="Describe the demonstration" controls playsinline preload="none"></video>
+```
+
+For a hosted video, wrap its thumbnail image in a link to the video. Give the thumbnail descriptive alt text so the link has a clear label.
+
 ## Personal gallery
 
 Put photos and video clips in `assets/personal/`. In the Personal section of `index.html`, add one figure inside `personal-gallery` for each item. Replace the example filenames, alt text, and captions with your own.
