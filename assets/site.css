@@ -181,9 +181,15 @@ footer { border-top: 1px solid var(--rule); padding-block: 1.5rem 2.5rem; color:
 }
 .soccer-header h3 { margin: 0; font-size: 1.25rem; }
 .video-carousel-scene:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-[data-video-position] {
-  font: .8rem var(--mono);
-  color: var(--muted);
+[data-video-position],
+#soccer-gallery-instructions {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .video-carousel-track {
   display: grid;
@@ -268,10 +274,8 @@ footer { border-top: 1px solid var(--rule); padding-block: 1.5rem 2.5rem; color:
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .55rem;
   margin-top: .65rem;
 }
-.video-carousel-controls p { margin: 0; color: var(--muted); font-size: .875rem; }
 .video-carousel-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .65rem; }
 .video-carousel-picker { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 .video-carousel-picker button {
