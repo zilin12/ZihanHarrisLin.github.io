@@ -37,6 +37,7 @@
   var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   var W = 0, H = 0, DPR = 1;
   var nodes = [];
+  var lastScrollY = 0;
   var colA, colB, glow;
   // Pointer position (target) and an eased copy used for drawing.
   var mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
@@ -85,6 +86,9 @@
   }
 
   function step() {
+    var scrollY = Math.max(0, window.scrollY);
+    var scrollOffset = lastScrollY - scrollY;
+    lastScrollY = scrollY;
     mouse.x += (mouse.tx - mouse.x) * 0.18;
     mouse.y += (mouse.ty - mouse.y) * 0.18;
     par.x += (par.tx - par.x) * 0.05;
@@ -92,9 +96,17 @@
 
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
-      n.x += n.vx; n.y += n.vy;
+      n.x += n.vx;
+      n.y += n.vy + scrollOffset * (0.28 + 0.45 * n.d);
       if (n.x < -20) n.x = W + 20; else if (n.x > W + 20) n.x = -20;
-      if (n.y < -20) n.y = H + 20; else if (n.y > H + 20) n.y = -20;
+      if (n.y < -20 || n.y > H + 20) {
+        // Preserve travel past the edge, but introduce a new point and its connections.
+        var span = H + 40;
+        var wrappedY = ((n.y + 20) % span + span) % span - 20;
+        n = makeNode();
+        n.y = wrappedY;
+        nodes[i] = n;
+      }
 
       if (mouse.active) {
         var px = n.x + par.x * n.d, py = n.y + par.y * n.d;
@@ -319,6 +331,7 @@
       mouse.active = false;
       draw(0);
     } else if (frame === null) {
+      lastScrollY = Math.max(0, window.scrollY);
       frame = requestAnimationFrame(animate);
     }
   }
