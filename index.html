@@ -203,27 +203,45 @@
     <section class="personal-soccer" id="soccer" aria-labelledby="soccer-heading" data-video-carousel>
       <div class="soccer-header">
         <h3 id="soccer-heading">My best soccer moments</h3>
-        <div class="video-carousel-controls" role="group" aria-label="Soccer video navigation" hidden>
-          <button type="button" data-previous-video aria-label="Previous soccer video" aria-controls="soccer-videos">←</button>
-          <span data-video-position aria-live="polite"></span>
-          <button type="button" data-next-video aria-label="Next soccer video" aria-controls="soccer-videos">→</button>
+        <span data-video-position role="status"></span>
+      </div>
+      <div class="video-carousel-scene" role="group" aria-label="Soccer videos">
+        <div class="video-carousel-track" id="soccer-videos">
+          <figure class="personal-card video-carousel-slide">
+            <div class="video-carousel-player">
+              <img src="https://i.ytimg.com/vi/RDvomuRwbI4/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" draggable="false">
+              <button type="button" class="video-carousel-play" aria-label="Play soccer clip 1" hidden><span aria-hidden="true">▶</span></button>
+              <template data-youtube-embed>
+                <iframe
+                  src="https://www.youtube-nocookie.com/embed/RDvomuRwbI4"
+                  title="Soccer video by Zihan Lin"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowfullscreen></iframe>
+              </template>
+            </div>
+            <figcaption><a href="https://youtu.be/RDvomuRwbI4">Watch clip 1 on YouTube</a></figcaption>
+          </figure>
+          <figure class="personal-card video-carousel-slide">
+            <div class="video-carousel-player">
+              <img src="https://i.ytimg.com/vi/65TmtLneDFI/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" draggable="false">
+              <button type="button" class="video-carousel-play" aria-label="Play soccer clip 2" hidden><span aria-hidden="true">▶</span></button>
+              <template data-youtube-embed>
+                <iframe
+                  src="https://www.youtube-nocookie.com/embed/65TmtLneDFI"
+                  title="Soccer Moments, clip 2"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowfullscreen></iframe>
+              </template>
+            </div>
+            <figcaption><a href="https://youtu.be/65TmtLneDFI">Watch clip 2 on YouTube</a></figcaption>
+          </figure>
         </div>
       </div>
-      <div class="video-carousel-track" id="soccer-videos" role="group" aria-label="Soccer videos">
-        <figure class="personal-card video-carousel-slide">
-          <div class="video-carousel-player">
-            <template data-youtube-embed>
-              <iframe
-                src="https://www.youtube-nocookie.com/embed/RDvomuRwbI4"
-                title="Soccer video by Zihan Lin"
-                loading="lazy"
-                referrerpolicy="strict-origin-when-cross-origin"
-                allow="encrypted-media; picture-in-picture; fullscreen"
-                allowfullscreen></iframe>
-            </template>
-          </div>
-          <figcaption><a href="https://youtu.be/RDvomuRwbI4">Watch on YouTube</a></figcaption>
-        </figure>
+      <div class="video-carousel-controls" hidden>
+        <p id="soccer-gallery-instructions">Drag or swipe to rotate</p>
+        <div class="video-carousel-picker" role="group" aria-label="Choose a soccer clip"></div>
       </div>
     </section>
     <div class="personal-gallery">
